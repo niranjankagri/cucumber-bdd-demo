@@ -25,7 +25,7 @@
     <!-- Java 1.7 no longer compiles on current JDKs -->
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
-    <cucumber.version>8.0.4</cucumber.version>
+    <cucumber.version>8.1.0</cucumber.version>
   </properties>
 
   <!-- One JUnit 6 version for all JUnit modules (Cucumber 8's engine is built for JUnit 6) -->
@@ -73,20 +73,20 @@
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
-      <version>2.22.4</version>
+      <version>2.23.0</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>com.fasterxml.jackson.datatype</groupId>
       <artifactId>jackson-datatype-jdk8</artifactId>
-      <version>2.22.4</version>
+      <version>2.23.0</version>
       <scope>test</scope>
     </dependency>
     <!-- Browser automation; Selenium Manager downloads the matching driver itself -->
     <dependency>
       <groupId>org.seleniumhq.selenium</groupId>
       <artifactId>selenium-java</artifactId>
-      <version>4.52.0</version>
+      <version>4.54.0</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
