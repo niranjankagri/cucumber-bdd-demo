@@ -3,6 +3,7 @@ package com.niranjankagri.cucumberdemo.pages;
 import java.time.Duration;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.niranjankagri.cucumberdemo.utils.Config;
@@ -48,7 +49,8 @@ public class ShopLoginPage {
 
 	/**
 	 * Waits until the page contains the text, up to waitSeconds from config.properties
-	 * (slow_user is slow on purpose).
+	 * (slow_user is slow on purpose). The login replaces the page, so the body found in one
+	 * poll can be gone when its text is read; that poll is ignored and the next one looks again.
 	 *
 	 * @param expected text the page must show
 	 * @throws org.openqa.selenium.TimeoutException when the text does not appear in time
@@ -56,7 +58,8 @@ public class ShopLoginPage {
 	public void waitForText(String expected) {
 		WebDriverWait wait = new WebDriverWait(DriverManager.getDriver(),
 				Duration.ofSeconds(Long.parseLong(Config.get("waitSeconds"))));
-		wait.until(d -> d.findElement(BODY).getText().contains(expected));
+		wait.ignoring(StaleElementReferenceException.class)
+				.until(d -> d.findElement(BODY).getText().contains(expected));
 	}
 
 	/**
