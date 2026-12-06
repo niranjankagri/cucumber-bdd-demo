@@ -4,6 +4,7 @@ import java.time.Duration;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import com.niranjankagri.cucumberdemo.utils.Config;
@@ -51,6 +52,9 @@ public class ShopLoginPage {
 	 * Waits until the page contains the text, up to waitSeconds from config.properties
 	 * (slow_user is slow on purpose). The login replaces the page, so the body found in one
 	 * poll can be gone when its text is read; that poll is ignored and the next one looks again.
+	 * Chrome reports a gone body either as a stale element or as the inspector error "Node with
+	 * given id does not belong to the document"; both count as "not there yet". Any other
+	 * driver error still fails at once.
 	 *
 	 * @param expected text the page must show
 	 * @throws org.openqa.selenium.TimeoutException when the text does not appear in time
@@ -58,8 +62,27 @@ public class ShopLoginPage {
 	public void waitForText(String expected) {
 		WebDriverWait wait = new WebDriverWait(DriverManager.getDriver(),
 				Duration.ofSeconds(Long.parseLong(Config.get("waitSeconds"))));
-		wait.ignoring(StaleElementReferenceException.class)
-				.until(d -> d.findElement(BODY).getText().contains(expected));
+		wait.ignoring(StaleElementReferenceException.class).until(d -> {
+			try {
+				return d.findElement(BODY).getText().contains(expected);
+			} catch (StaleElementReferenceException e) {
+				throw e;
+			} catch (WebDriverException e) {
+				if (isDetachedNode(e)) {
+					return false; // the body was replaced mid-poll; look again
+				}
+				throw e;
+			}
+		});
+	}
+
+	/**
+	 * @param e an error from the driver
+	 * @return boolean true when Chrome says the element left the page (same meaning as stale)
+	 */
+	static boolean isDetachedNode(WebDriverException e) {
+		String message = e.getMessage();
+		return message != null && message.contains("does not belong to the document");
 	}
 
 	/**
